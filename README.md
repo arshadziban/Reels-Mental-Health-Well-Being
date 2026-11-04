@@ -1,4 +1,6 @@
-<a href="https://arshadziban.github.io/Reels-Mental-Health-Well-Being/"><img src="case_study/live_button.svg" alt="Visit Live Site"></a>
+<p align="center">
+  <a href="https://arshadziban.github.io/Reels-Mental-Health-Well-Being/"><img src="case_study/live_button.svg" alt="Visit Live Site"></a>
+</p>
 
 # Reels-Mental-Health-Well-Being-Report
 
