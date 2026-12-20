@@ -10,3 +10,15 @@ dataset/
 # dashboard (React + Vite)
 dashboard/node_modules/
 dashboard/dist/
+
+# Word documents
+*.doc
+*.docx
+~$*
+
+# CSV & Excel files
+*.csv
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb

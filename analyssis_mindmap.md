@@ -47,11 +47,11 @@ Google Sheet (raw survey)
 |:---:|---|---|---|
 | 1 | `1_finetune_dataset.ipynb` | `dataset/dataset_v1.csv` | Load the Google Sheet, rename columns, strip Bangla text, clean values (missing/unclear → mode), merge Hindu + Christian, bin numeric answers into `*_group` columns |
 | 2 | `2_fix_group.ipynb` | `dataset/dataset_v2.pkl` | Order the `*_group` columns, replace their numeric sources, cast all columns to `category` |
-| 3 | `3_check_outlier.ipynb` | `dataset/dataset_v3.pkl` | Rare-category, allowed-value, missing and duplicate checks plus consistency rules R1–R7; merge B3 `Very Bad` → `Bad`; drop respondents breaking 3+ rules and duplicates |
+| 3 | `3_check_outlier.ipynb` | `dataset/dataset_v3.pkl` | Rare-category, allowed-value, missing and duplicate checks plus consistency rules R1–R7; merge sparse categories (A4 Married + Divorced → `Ever married`; B3 Moderate + Bad + Very Bad → `Moderate/Bad`; B4 Somewhat + Very Uncomfortable → `Uncomfortable`; D3 Morning + Afternoon + Before Study → `Other time`; F1 both "did not decrease" → `Did not decrease`); drop respondents breaking 3+ rules and duplicates |
 | 4 | `4_test_cross_tab.ipynb` | `cross_tabulation/…pdf` | Cross-tab and chi-square test of every variable against the outcome |
 | 5 | `05_fisher_test.ipynb` | `fisher_test/…pdf` | Fisher–Freeman–Halton (Monte Carlo, 100,000 resamples, seed 42) when any expected count ≤ 5, otherwise chi-square |
 | 6 | `06_sep_sig_with_daily_watch_time.ipynb` | `dataset/dataset_v4_sig.pkl` | Repeat the step 5 tests (identical p-values); keep the outcome plus variables with p < 0.05 |
-| 7 | `07_mlr_analysis.ipynb` | `mlr_analysis/…pdf` | Multinomial logistic regression (`statsmodels` `MNLogit`): model fit, LR test per predictor, B / SE / Wald / OR / 95% CI, classification table, thesis-style PDF table |
+| 7 | `07_mlr_analysis.ipynb` | `mlr_analysis/…pdf` | Multinomial logistic regression (`statsmodels` `MNLogit`, BFGS then Newton to full convergence): model fit, LR test per predictor, B / SE / Wald / OR / 95% CI, classification table, thesis-style PDF table |
 
 `check_old_.ipynb` is an old scratch notebook and is not part of the pipeline.
 
@@ -72,13 +72,13 @@ Google Sheet (raw survey)
 
 | Measure | Value |
 |---|---|
-| Likelihood ratio χ² | 776.53 (df = 344, p < 0.0001) |
-| Nagelkerke R² | 0.822 |
-| McFadden R² | 0.490 |
-| Classification accuracy | 67.2% (in-sample) |
-| Unstable estimates (SE > 10) | 11 of 348, shown as `NE†` |
+| Likelihood ratio χ² | 735.28 (df = 320, p < 0.0001) |
+| Nagelkerke R² | 0.802 |
+| McFadden R² | 0.464 |
+| Classification accuracy | 66.6% (in-sample) |
+| Unstable estimates (SE > 10) | 0 of 324 |
 
-**Significant in the per-predictor LR tests (10):** A4 marital status, B4 in-person feeling, C2 weight, **C3 sitting duration** (strongest, χ² = 206), D3 peak watch time, G1 mood swings, G2 FOMO anxiety, G8 addictive watching, H1 mental state change, H7 curiosity-driven rewatch.
+**Significant in the per-predictor LR tests (9):** A4 marital status, B4 in-person feeling, C2 weight, **C3 sitting duration** (strongest, χ² = 202), D3 peak watch time, F1 attention decreased, G2 FOMO anxiety, G8 addictive watching, H7 curiosity-driven rewatch.
 
 ---
 
@@ -86,8 +86,8 @@ Google Sheet (raw survey)
 
 | Issue | Effect | Fix |
 |---|---|---|
-| **Model too large:** 86 parameters per equation vs. 58 cases in the smallest outcome group (≈ 0.7 events per parameter; minimum 10) | Inflated R², accuracy and odds ratios | Reduced model with the 10 LR-significant predictors |
-| **Sparse categories (n < 20):** A4 Divorced 5, B3 Bad 5, B4 Very Uncomfortable 7, D3 Morning 11, D3 Before Study 15, F4 Very positive 13 | Separation, `NE†`, very wide CIs; the `SE > 10` flag misses some (B3 Bad: CI 0.006–388) | Merge into neighbouring categories |
+| **Model too large:** 81 parameters per equation vs. 58 cases in the smallest outcome group (≈ 0.7 events per parameter; minimum 10) | Inflated R², accuracy and odds ratios | Reduced model with the 10 LR-significant predictors |
+| **Sparse categories:** A4 Divorced 5, B3 Bad 5, B4 Very Uncomfortable 7, D3 Morning 11, D3 Before Study 15 are now merged in step 3; F4 Very positive (13) is still small | Before the merge: separation, `NE†`, very wide CIs | Done for all categories with n < 10 |
 | **Likert variables stored unordered:** B3, B4, C3, C4, E2, E3, F1–F4, G1–G4, G6, G8, H3, H4, H6, H7 | Rows listed alphabetically ("Always, Never, Often…"); results unaffected | Add their orders to `group_order` in notebook 2 |
 | **"Not Sure" answers:** G5, H1, H2, H5 | Not a point on the scale | Treat as nominal; list "Not Sure" last |
 | **Outcome wording:** "More than that" means > 3 hours; "1 hour" and "2 hours" are points, not ranges | Ambiguous categories | Relabel in reports; note as a questionnaire limitation |
